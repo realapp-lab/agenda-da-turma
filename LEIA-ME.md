@@ -62,6 +62,14 @@ service cloud.firestore {
 
 Essas regras garantem que **cada aluna só vê o próprio caderno** e só pode editar cronograma e anotações; a professora vê e edita tudo.
 
+### Habilitar comprovantes de pagamento (uma única vez)
+
+1. No Firebase, abra **Build / Criação → Storage** e conclua a ativação do bucket do projeto, se ainda não estiver ativo.
+2. Em **Storage → Regras**, substitua o conteúdo pelo arquivo `storage.rules` deste pacote e clique em **Publicar**.
+3. As regras permitem que **somente a professora** leia, envie ou remova comprovantes, aceitando imagens e PDFs de até **8 MB**.
+
+Sem o Storage ativo e essas regras publicadas, o restante do aplicativo funciona normalmente, mas o envio de comprovantes fica indisponível.
+
 ## Passo 4 — Ligar o app ao seu banco
 
 1. No Firebase, clique na **engrenagem ⚙️ → Configurações do projeto**.

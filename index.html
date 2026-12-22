@@ -99,6 +99,15 @@ th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12
 .mes:not(:disabled):hover{border-color:var(--wine);background:var(--soft)}
 .mes.ok{background:var(--wine);color:#fff;border-color:var(--wine)}
 .mes:disabled{cursor:default}
+.pagamento{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;padding:12px 10px}
+.mes-check{display:flex;align-items:center;justify-content:center;gap:7px;margin:0;color:var(--ink);font-size:.86rem}
+.mes-check input{width:18px;min-height:18px;margin:0}
+.pagamento.ok .mes-check{color:#fff}
+.anexo-btn{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;white-space:normal}
+.comprovante-nome{display:block;max-width:100%;overflow-wrap:anywhere;color:var(--mute);font-size:.73rem}
+.comprovante-acoes{display:flex;gap:8px;align-items:center;justify-content:center}
+.remover-comprovante{color:#b3261e}
+.comprovante-aviso{font-size:.83rem;margin-top:14px}
 /* jornada */
 .hero{background:linear-gradient(135deg,#fde4ec,#f1e8f7);border:1px solid var(--line);color:var(--ink);border-radius:24px;padding:22px}
 .hero h3{font-size:1.2rem}
@@ -350,11 +359,11 @@ $("#criar").onclick=()=>dialogo('<h3>Criar conta da professora</h3><p class="hin
   try{await nuvem.criarProfessora(v)}catch(e){travaAuth=false;throw e}
   travaAuth=false;const u=nuvem.usuarioAtual();if(u)aoLogar(u);
 },"Criar conta");
-$("#cad").onclick=()=>dialogo('<h3>Cadastrar aluna</h3><label>Nome completo</label><input name="nome"><label>E-mail (será o login)</label><input name="email" type="email"><label>Instrumento</label><input name="instr" value="Piano"><label>Nível</label><select name="nivel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select><label>Senha de acesso da aluna (mín. 6 caracteres)</label><input name="senha" type="text" autocomplete="off">',async v=>{
+$("#cad").onclick=()=>dialogo('<h3>Cadastrar aluna</h3><label>Nome completo</label><input name="nome"><label>E-mail (será o login)</label><input name="email" type="email"><label>Instrumento</label><input name="instr" value="Piano"><label>Nível</label><select name="nivel"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select><label>Mensalidade (R$)</label><input name="mensal" type="number" min="0" step="0.01" placeholder="Ex.: 150,00"><label>Senha de acesso da aluna (mín. 6 caracteres)</label><input name="senha" type="text" autocomplete="off">',async v=>{
   if(!v.nome||!v.email.includes("@"))return"Informe nome e um e-mail válido.";
   if((v.senha||"").length<6)return"A senha precisa ter pelo menos 6 caracteres.";
   if(db.alunas.some(x=>(x.email||"").trim().toLowerCase()===v.email.toLowerCase()))return"Já existe uma aluna com este e-mail.";
-  const a=novaAluna(v.nome,v.email,v.nivel,{instr:v.instr||"Piano"});
+  const a=novaAluna(v.nome,v.email,v.nivel,{instr:v.instr||"Piano",mensal:v.mensal||""});
   a.uid=await nuvem.criarLogin(v.email,v.senha);
   await nuvem.criarAluna(a,{role:"aluna",nome:a.nome,email:a.email,alunaId:a.id});
   if(!db.alunas.some(x=>x.id===a.id))db.alunas.push(limpar(a));
@@ -445,7 +454,8 @@ function bibliotecaMetodos(a,el){
 function dados(a,el){
   const ro=prof()?"":"disabled";
   const f=(k,l,t="text",lk=false)=>`<div><label for="f${k}">${l}</label><input id="f${k}" data-k="${k}" type="${t}" value="${esc(a[k])}" ${ro||(lk?"disabled":"")}></div>`;
-  el.innerHTML=cabec("🧑‍🎓 Dados da Aluna","Cadastro completo — edite e salve.")+`<div class="grid">${f("nome","Nome completo")}${f("email","E-mail de acesso (não pode ser alterado)","email",true)}${f("instr","Instrumento")}<div><label for="fnivel">Nível</label><select id="fnivel" data-k="nivel" ${ro}>${["Iniciante","Intermediário","Avançado"].map(n=>`<option ${n===a.nivel?"selected":""}>${n}</option>`).join("")}</select></div>${f("tel","Telefone / WhatsApp","tel")}${f("nasc","Nascimento","date")}${f("inicio","Início das aulas","date")}${prof()?`<div><label>Senha de acesso da aluna</label><button type="button" class="btn" id="rs">✉ Enviar link para criar nova senha</button></div>`:""}</div>${prof()?'<p><button class="pri" id="sv">Salvar dados</button> <span id="ok" class="hint"></span></p>':""}`;
+  const mensalidade=prof()?`<div><label for="fmensal">Mensalidade (R$)</label><input id="fmensal" data-k="mensal" type="number" min="0" step="0.01" value="${esc(a.mensal||"")}" placeholder="Ex.: 150,00"></div>`:"";
+  el.innerHTML=cabec("🧑‍🎓 Dados da Aluna","Cadastro completo — edite e salve.")+`<div class="grid">${f("nome","Nome completo")}${f("email","E-mail de acesso (não pode ser alterado)","email",true)}${f("instr","Instrumento")}<div><label for="fnivel">Nível</label><select id="fnivel" data-k="nivel" ${ro}>${["Iniciante","Intermediário","Avançado"].map(n=>`<option ${n===a.nivel?"selected":""}>${n}</option>`).join("")}</select></div>${f("tel","Telefone / WhatsApp","tel")}${f("nasc","Nascimento","date")}${f("inicio","Início das aulas","date")}${mensalidade}${prof()?`<div><label>Senha de acesso da aluna</label><button type="button" class="btn" id="rs">✉ Enviar link para criar nova senha</button></div>`:""}</div>${prof()?'<p><button class="pri" id="sv">Salvar dados</button> <span id="ok" class="hint"></span></p>':""}`;
   if(prof()){
     $("#sv").onclick=()=>{
       el.querySelectorAll("[data-k]").forEach(i=>{if(!i.disabled)a[i.dataset.k]=i.value.trim()});
@@ -477,10 +487,59 @@ function anots(a,el){
   $("#aa").onclick=()=>{const t=$("#an").value.trim();if(!t)return;a.anots.unshift({data:hoje(),autor:user.nome,txt:t});salvar();caderno()};
   el.onclick=e=>{const r=e.target.closest("[data-r]");if(r){a.anots.splice(+r.dataset.r,1);salvar();caderno()}};
 }
+const pagoMarcado=p=>p&&typeof p==="object"?!!p.pago:!!p;
+const pagamentoAtual=(a,k)=>{const p=a.pagos[k];return p&&typeof p==="object"?p:{pago:!!p,comprovante:null}};
 function pagto(a,el){
-  const ano=new Date().getFullYear(),ro=!prof(),pg=MESES.filter((m,i)=>a.pagos[ano+"-"+i]).length;
-  el.innerHTML=cabec("💳 Calendário de Pagamento",`${ano} — ${pg} de 12 mensalidades pagas.`)+`<div class="row"><div><label for="vm">Valor da mensalidade (R$)</label><input id="vm" type="number" min="0" step="0.01" value="${esc(a.mensal)}" ${ro?"disabled":""}></div></div><div class="meses">${MESES.map((m,i)=>{const p=a.pagos[ano+"-"+i];return`<button class="mes ${p?"ok":""}" data-m="${ano}-${i}" ${ro?"disabled":""}><b>${m}</b><br><small>${p?"Pago ✓":"Pendente"}</small></button>`}).join("")}</div>`;
-  if(!ro){$("#vm").onchange=e=>{a.mensal=e.target.value;salvar()};el.onclick=e=>{const m=e.target.closest("[data-m]");if(m){a.pagos[m.dataset.m]=!a.pagos[m.dataset.m];salvar();caderno()}}}
+  const ano=new Date().getFullYear(),ro=!prof(),pg=MESES.filter((m,i)=>pagoMarcado(a.pagos[ano+"-"+i])).length;
+  el.innerHTML=cabec("💳 Calendário de Pagamento",`${ano} — ${pg} de 12 mensalidades pagas.`)+
+    '<p class="hint">Marque os meses pagos e, se desejar, anexe o comprovante de cada pagamento.</p>'+
+    `<div class="meses">${MESES.map((m,i)=>{const k=`${ano}-${i}`,p=pagamentoAtual(a,k),c=p.comprovante;return`<div class="mes pagamento ${p.pago?"ok":""}"><b>${m}</b><label class="mes-check"><input type="checkbox" data-pago="${k}" ${p.pago?"checked":""} ${ro?"disabled":""}><span>${p.pago?"Pago ✓":"Pendente"}</span></label>${!ro?`<label class="btn sm anexo-btn" for="comprovante-${i}">${c?"📎 Trocar comprovante":"📎 Anexar comprovante"}</label><input class="hide" id="comprovante-${i}" type="file" accept="image/*,application/pdf,.pdf" data-comprovante="${k}">${c?`<small class="comprovante-nome">${esc(c.nome)}</small><div class="comprovante-acoes"><button class="lnk" type="button" data-abrir-comprovante="${k}">Visualizar</button><button class="lnk remover-comprovante" type="button" data-remover-comprovante="${k}">Remover</button></div>`:""}`:c?`<small class="comprovante-nome">Comprovante anexado</small>`:""}</div>`}).join("")}</div>`+
+    (ro?"":'<p class="hint comprovante-aviso">Arquivos PDF ou imagem de até 8 MB. Os comprovantes ficam privados no Firebase Storage; para habilitar o envio, publique as regras do arquivo <b>storage.rules</b> conforme o guia incluído.</p>');
+  if(ro)return;
+  el.onchange=async e=>{
+    const check=e.target.closest("[data-pago]");
+    if(check){const k=check.dataset.pago,p=pagamentoAtual(a,k);p.pago=check.checked;p.atualizadoEm=new Date().toISOString();a.pagos[k]=p;try{await nuvem.gravarAluna(a);caderno()}catch(err){check.checked=!check.checked;p.pago=check.checked;aviso("Não foi possível salvar: "+msgErro(err),true)}return}
+    const input=e.target.closest("[data-comprovante]");if(input&&input.files&&input.files[0])await anexarComprovante(a,input.dataset.comprovante,input.files[0]);
+  };
+  el.onclick=async e=>{
+    const abrir=e.target.closest("[data-abrir-comprovante]");if(abrir){e.preventDefault();await abrirComprovante(a,abrir.dataset.abrirComprovante);return}
+    const remover=e.target.closest("[data-remover-comprovante]");if(remover){e.preventDefault();await removerComprovante(a,remover.dataset.removerComprovante)}
+  };
+}
+async function anexarComprovante(a,k,file){
+  const permitido=file.type==="application/pdf"||file.type.startsWith("image/")||/\.pdf$/i.test(file.name);
+  if(!permitido){aviso("Anexe um comprovante em PDF ou imagem.",true);return}
+  if(file.size>8*1024*1024){aviso("O arquivo ultrapassa o limite de 8 MB.",true);return}
+  if(!nuvem||!nuvem.enviarComprovante){aviso("O armazenamento de comprovantes não está disponível. Ative o Firebase Storage e publique as regras incluídas no pacote.",true);return}
+  const input=$(`[data-comprovante="${k}"]`),registroAnterior=a.pagos[k],anterior=pagamentoAtual(a,k).comprovante?.path;
+  if(input)input.disabled=true;
+  aviso("Enviando comprovante…");
+  let path="",enviado=false;
+  try{
+    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"comprovante";
+    path=`comprovantes/${a.id}/${k}/${Date.now()}-${safe}`;
+    await nuvem.enviarComprovante(path,file);enviado=true;
+    const p=pagamentoAtual(a,k);p.comprovante={path,nome:file.name,tipo:file.type||"application/octet-stream",tamanho:file.size};p.atualizadoEm=new Date().toISOString();a.pagos[k]=p;
+    await nuvem.gravarAluna(a);
+    if(anterior)try{await nuvem.apagarComprovante(anterior)}catch(_){/* mantém o comprovante novo mesmo se a limpeza antiga falhar */}
+    aviso("Comprovante anexado.");caderno();
+  }catch(err){
+    if(enviado){a.pagos[k]=registroAnterior;try{await nuvem.apagarComprovante(path)}catch(_){}}
+    aviso("Não foi possível anexar o comprovante. Confira se o Firebase Storage está ativado e se as regras foram publicadas. "+msgErro(err),true)
+  }finally{if(input){input.disabled=false;input.value=""}}
+}
+async function abrirComprovante(a,k){
+  const proof=pagamentoAtual(a,k).comprovante;if(!proof?.path)return;
+  const win=window.open("about:blank","_blank");
+  if(!win){aviso("Permita a abertura de uma nova guia para visualizar o comprovante.",true);return}
+  try{const blob=await nuvem.lerComprovante(proof.path),url=URL.createObjectURL(blob);win.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),120000)}
+  catch(err){win.close();aviso("Não foi possível abrir o comprovante. "+msgErro(err),true)}
+}
+async function removerComprovante(a,k){
+  const proof=pagamentoAtual(a,k).comprovante;if(!proof?.path||!confirm("Remover o comprovante deste mês?"))return;
+  const p=pagamentoAtual(a,k);p.comprovante=null;p.atualizadoEm=new Date().toISOString();a.pagos[k]=p;
+  try{await nuvem.gravarAluna(a);try{await nuvem.apagarComprovante(proof.path)}catch(_){}aviso("Comprovante removido.");caderno()}
+  catch(err){aviso("Não foi possível remover: "+msgErro(err),true)}
 }
 
 /* ---------- jornada ---------- */
@@ -638,7 +697,7 @@ function fichaCorpo(a){
 <h2>3. Cronograma de Estudo</h2><table>${DIAS.map(x=>`<tr><td class="k">${x}</td><td>${esc(a.crono[x]||"").replace(/\n/g,"<br>")||"—"}</td></tr>`).join("")}</table>
 <h2>4. Anotações dos Métodos</h2><p>${esc(a.metodos).replace(/\n/g,"<br>")||"—"}</p>
 <h2>5. Anotações</h2>${a.anots.length?a.anots.map(n=>`<div class="nota"><small>${d(n.data)} • ${esc(n.autor)}</small><br>${esc(n.txt).replace(/\n/g,"<br>")}</div>`).join(""):"<p>Sem anotações.</p>"}
-<h2>6. Calendário de Pagamento — ${ano}</h2><p>Mensalidade: <b>${a.mensal?"R$ "+esc(a.mensal):"—"}</b></p><table><tr>${MESES.map((m,i)=>{const p=a.pagos[ano+"-"+i];return`<td>${m}<br><span class="${p?"ok":""}">${p?"Pago ✓":"Pendente"}</span></td>`+(i%4===3&&i<11?"</tr><tr>":"")}).join("")}</tr></table>
+<h2>6. Calendário de Pagamento — ${ano}</h2><p>Mensalidade: <b>${a.mensal?"R$ "+esc(a.mensal):"—"}</b></p><table><tr>${MESES.map((m,i)=>{const p=pagoMarcado(a.pagos[ano+"-"+i]);return`<td>${m}<br><span class="${p?"ok":""}">${p?"Pago ✓":"Pendente"}</span></td>`+(i%4===3&&i<11?"</tr><tr>":"")}).join("")}</tr></table>
 <h2>7. Jornada da Aprendiz</h2><p>Progresso geral: <b>${pct}%</b> (${all} de ${tot} itens concluídos)</p>${CC.map(c=>{const ok=c.ns.filter(n=>a.prog[c[0]+"-"+n]).map(n=>{const v=a.prog[c[0]+"-"+n];return nomeItem(c,n)+(typeof v==="string"&&v?` (${d(v)})`:"")});return`<p><b>${c[1]}</b> — ${ok.length}/${c[2]}<br><small>${ok.length?esc(ok.join(", ")):"nenhum concluído"}</small></p>`}).join("")}${regs}</div>`;
 }
 function imprimir(a){
@@ -665,6 +724,8 @@ if(configurado){
   try{
     const [A,Au,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
     const app=A.initializeApp(cfg),auth=Au.getAuth(app);
+    let storageSdk=null,storage=null;
+    try{storageSdk=await import(B+"firebase-storage.js");storage=storageSdk.getStorage(app)}catch(e){console.warn("Firebase Storage indisponível:",e)}
     let fs;
     try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.getFirestore(app)}
     const D=(...p)=>F.doc(fs,...p),C=n=>F.collection(fs,n),limpo=o=>JSON.parse(JSON.stringify(o));
@@ -704,6 +765,10 @@ if(configurado){
         if(user.role==="prof")return F.onSnapshot(C("alunas"),s=>cb(s.docs.map(d=>d.data()),s.metadata),err);
         return F.onSnapshot(D("alunas",user.alunaId),s=>cb(s.exists()?[s.data()]:[],s.metadata),err);
       },
+      storageDisponivel:!!storage,
+      enviarComprovante:(path,file)=>{if(!storage)throw new Error("Firebase Storage indisponível.");const tipo=file.type||(/\.pdf$/i.test(file.name)?"application/pdf":"application/octet-stream");return storageSdk.uploadBytes(storageSdk.ref(storage,path),file,{contentType:tipo})},
+      lerComprovante:path=>{if(!storage)throw new Error("Firebase Storage indisponível.");return storageSdk.getBlob(storageSdk.ref(storage,path))},
+      apagarComprovante:path=>{if(!storage)throw new Error("Firebase Storage indisponível.");return storageSdk.deleteObject(storageSdk.ref(storage,path))},
       gravarAluna:a=>F.setDoc(D("alunas",a.id),limpo(a)),
       criarAluna(a,p){const b=F.writeBatch(fs);b.set(D("alunas",a.id),limpo(a));b.set(D("perfis",a.uid),p);return b.commit()},
       excluirAluna(a){const b=F.writeBatch(fs);b.delete(D("alunas",a.id));if(a.uid)b.delete(D("perfis",a.uid));return b.commit()}

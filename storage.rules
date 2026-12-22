@@ -1,0 +1,17 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function ehProfessora() {
+      return request.auth != null
+        && firestore.get(/databases/(default)/documents/perfis/$(request.auth.uid)).data.role == 'prof';
+    }
+
+    match /comprovantes/{alunaId}/{periodo}/{arquivo} {
+      allow read, delete: if ehProfessora();
+      allow create, update: if ehProfessora()
+        && request.resource.size <= 8 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf');
+    }
+  }
+}
