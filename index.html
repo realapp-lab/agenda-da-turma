@@ -121,7 +121,17 @@ th:first-child{border-radius:12px 0 0 12px}th:last-child{border-radius:0 12px 12
 .it small{display:block;font-size:.72rem;color:var(--mute);font-family:"DM Mono",ui-monospace,monospace}
 dialog{border:1px solid var(--line);border-radius:26px;background:var(--paper);color:var(--ink);max-width:420px;width:92%;box-shadow:0 20px 60px #b03a6733;padding:24px}
 dialog::backdrop{background:#3a2a3166;backdrop-filter:blur(2px)}
-@media(max-width:520px){.caderno{padding:18px 14px 18px 36px}.cab h2{font-size:1.5rem}.card{padding:18px}header{padding:10px 14px}}
+.docs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:12px;margin:16px 0}
+.doc-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 12px #b03a670c}
+.doc-card h4{margin:0 0 5px;color:var(--wine2);font-size:1rem}
+.doc-card p{margin:4px 0 12px;color:var(--mute);font-size:.88rem}
+.doc-name{display:block;overflow-wrap:anywhere;font-size:.8rem;color:var(--mute);min-height:2.4em;margin-bottom:8px}
+.doc-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.doc-actions .btn{padding:6px 12px;min-height:38px;font-size:.84rem}
+.pdf-viewer{width:100%;height:min(76vh,900px);min-height:520px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.pdf-empty{border:1.5px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mute);background:var(--soft)}
+.doc-private{padding:12px 15px;border-radius:14px;background:var(--lilac);color:#5d3f78;font-size:.88rem}
+@media(max-width:520px){.caderno{padding:18px 14px 18px 36px}.cab h2{font-size:1.5rem}.card{padding:18px}header{padding:10px 14px}.pdf-viewer{height:68vh;min-height:420px}.docs-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .acoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .leitura{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;min-height:120px;background:var(--soft)}
@@ -135,6 +145,7 @@ dialog::backdrop{background:#3a2a3166;backdrop-filter:blur(2px)}
 }
 
 #splash{min-height:100vh;display:grid;place-items:center;font:600 1.4rem "Playfair Display",Georgia,serif;color:var(--wine2)}
+.brand-loading,.brand-heading{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.brand-logo{display:block;object-fit:contain}.brand-splash{width:min(150px,42vw);height:auto;border-radius:20px}.brand-login{width:min(128px,42vw);height:auto;border-radius:18px}.brand-header{width:36px;height:36px;border-radius:8px}header h1{display:flex;align-items:center;gap:8px}
 .hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .btn.sm{padding:6px 14px;min-height:38px;font-size:.88rem}
 .aviso-cfg{background:var(--lilac);border:1px solid #d9c3ea;border-radius:14px;padding:10px 14px;color:#5d3f78;font-size:.9rem}
@@ -162,12 +173,12 @@ dialog ul{padding-left:20px;margin:8px 0}
 <body>
 
 <!-- CARREGANDO -->
-<div id="splash"><div>🌸 Carregando…</div></div>
+<div id="splash"><div class="brand-loading"><img class="brand-logo brand-splash" src="icons/logo-sistema-escolar.png" alt="Sistema Escolar de Organistas"><span>Carregando…</span></div></div>
 
 <!-- LOGIN -->
 <section id="login" class="hide">
   <div class="card caderno">
-    <h1>🌸 Agenda da Turma</h1>
+    <div class="brand-heading"><img class="brand-logo brand-login" src="icons/logo-sistema-escolar.png" alt="Sistema Escolar de Organistas"><h1>Agenda da Turma</h1></div>
     <p class="sub">Caderno de Estudos Musicais — professora e alunas em um só lugar. 🎵</p>
     <p class="aviso-cfg hide" id="cfg"></p>
     <label for="em">E-mail</label><input id="em" type="email" placeholder="voce@musica.com" autocomplete="username">
@@ -185,7 +196,7 @@ dialog ul{padding-left:20px;margin:8px 0}
 
 <!-- APP -->
 <div id="app" class="hide">
-  <header><h1 id="tit">🎼 Agenda da Turma</h1><div class="hbtns"><button class="btn hide" data-inst type="button">📲 Instalar</button><button class="btn" id="inicio" type="button">🏠 Início</button><button class="btn" id="bkp" type="button" title="Salvar uma cópia dos dados em arquivo .json">💾 Backup</button><button class="btn" id="sair" type="button">↪ Sair</button></div></header>
+  <header><h1 id="tit"><img class="brand-logo brand-header" src="icons/logo-sistema-escolar.png" alt=""><span>Agenda da Turma</span></h1><div class="hbtns"><button class="btn hide" data-inst type="button">📲 Instalar</button><button class="btn" id="inicio" type="button">🏠 Início</button><button class="btn" id="bkp" type="button" title="Salvar uma cópia dos dados em arquivo .json">💾 Backup</button><button class="btn" id="sair" type="button">↪ Sair</button></div></header>
   <main>
     <section class="card hide" id="turma">
       <div class="top"><h2 style="font-size:1.35rem">Minhas Alunas</h2><div class="hbtns"><button class="btn sm" id="impAntigo" type="button" title="Importar cadastros de um backup antigo">⬆ Importar</button><button class="pri sm" id="cad" type="button">+ Cadastrar</button></div></div><input type="file" id="arq" accept=".json,application/json" class="hide">
@@ -381,7 +392,7 @@ async function importar(d){
 
 /* ---------- render ---------- */
 function render(){
-  $("#tit").textContent=prof()?`🎼 Agenda da Turma — ${user.nome}`:`🎼 Caderno de ${user.nome.split(" ")[0]}`;
+  $("#tit").innerHTML='<img class="brand-logo brand-header" src="icons/logo-sistema-escolar.png" alt=""><span>'+esc(prof()?`Agenda da Turma — ${user.nome}`:`Caderno de ${user.nome.split(" ")[0]}`)+'</span>';
   $("#turma").classList.toggle("hide",!prof());
   if(prof())$("#lista").innerHTML=db.alunas.length?db.alunas.map(a=>`<div class="al ${a.id===db.sel?"on":""}"><button class="sel" data-s="${a.id}"><b>${esc(a.nome)}</b><small>${esc(a.instr)} • ${esc(a.nivel)} • ${esc(a.email)}</small></button><button class="x" data-d="${a.id}" aria-label="Excluir ${esc(a.nome)}">🗑</button></div>`).join(""):'<p class="hint">Nenhuma aluna ainda. Use “Cadastrar” para adicionar a primeira.</p>';
   caderno();
@@ -392,7 +403,7 @@ $("#lista").onclick=e=>{
   if(d){const a=db.alunas.find(x=>x.id===d.dataset.d);if(a&&confirm(`Excluir ${a.nome} e todo o caderno dela? Esta ação não pode ser desfeita.`))removerAluna(a)}
 };
 
-const ABAS=["🧑‍🎓 1. Dados da Aluna","🏆 2. Notas","📅 3. Cronograma de Estudo","🎵 4. Anotações dos Métodos","📝 5. Anotações","💳 6. Calendário de Pagamento","📈 7. Jornada da Aprendiz"];
+const ABAS=["🧑‍🎓 1. Dados da Aluna","🏆 2. Notas","📅 3. Cronograma de Estudo","🎵 4. Anotações dos Métodos","📝 5. Anotações","💳 6. Calendário de Pagamento","📈 7. Jornada da Aprendiz","📚 Métodos MSA"];
 function caderno(){
   const a=aluna(),c=$("#caderno");
   if(!a){c.innerHTML='<div class="cab"><h2>Caderno da Aluna</h2><p class="hint">Cadastre uma aluna para abrir o caderno.</p></div>';return}
@@ -400,9 +411,36 @@ function caderno(){
   <div class="tabs" role="tablist">${ABAS.map((t,i)=>`<button class="tab ${i===aba?"on":""}" role="tab" aria-selected="${i===aba}" data-t="${i}">${t}</button>`).join("")}</div><div class="sec" id="sec"></div>`;
   c.querySelector(".tabs").onclick=e=>{const t=e.target.closest("[data-t]");if(t){aba=+t.dataset.t;caderno()}};
   $("#imp").onclick=()=>imprimir(a);$("#bx").onclick=()=>baixar(a);
-  [dados,notas,crono,metodos,anots,pagto,jornada][aba](a,$("#sec"));
+  [dados,notas,crono,metodos,anots,pagto,jornada,bibliotecaMetodos][aba](a,$("#sec"));
 }
 const cabec=(t,s)=>`<h3>${t}</h3><p class="hint">${s}</p>`;
+
+/* Biblioteca dos métodos: os PDFs são escolhidos no aparelho e não são enviados ao Firebase. */
+const DOCS_METODOS=[
+  {id:"msa",nome:"MSA",titulo:"Método Simplificado de Aprendizagem Musical",arquivo:"MSA .pdf",src:"docs/MSA.pdf"},
+  {id:"v1",nome:"Volume 1",titulo:"Estudos para Órgão Eletrônico aplicados ao Hinário",arquivo:"M_todo Volume 1.pdf",src:"docs/Volume-1.pdf"},
+  {id:"v2",nome:"Volume 2",titulo:"Estudos para Órgão Eletrônico aplicados ao Hinário",arquivo:"M_todo Volume 2.pdf",src:"docs/Volume-2.pdf"},
+  {id:"v3",nome:"Volume 3",titulo:"Estudos para Órgão Eletrônico aplicados ao Hinário",arquivo:"M_todo Volume 3.pdf",src:"docs/Volume-3.pdf"},
+  {id:"v4",nome:"Volume 4",titulo:"Estudos para Órgão Eletrônico aplicados ao Hinário",arquivo:"M_todo Volume 4.pdf",src:"docs/Volume-4.pdf"}
+];
+const pdfsMetodos=new Map(DOCS_METODOS.map(d=>[d.id,{nome:d.arquivo,url:d.src,local:true}]));
+let metodoAtual="msa";
+function bibliotecaMetodos(a,el){
+  const atual=DOCS_METODOS.find(d=>d.id===metodoAtual)||DOCS_METODOS[0],pdf=pdfsMetodos.get(atual.id);
+  el.innerHTML=cabec("📚 Métodos MSA e volumes","Acesse os materiais de estudo em PDF: MSA e volumes 1 a 4.")+
+    '<p class="doc-private">🔒 Os cinco PDFs já estão incluídos no aplicativo e abrem diretamente nesta aba. Se quiser usar outra edição, escolha um arquivo para substituir o material correspondente apenas nesta sessão.</p>'+
+    `<div class="docs-grid">${DOCS_METODOS.map(d=>{const f=pdfsMetodos.get(d.id);return`<article class="doc-card"><h4>${esc(d.nome)}</h4><p>${esc(d.titulo)}</p><small class="doc-name">${f?(f.local?"Incluído no app: ":"Selecionado: ")+esc(f.nome):"Arquivo sugerido: "+esc(d.arquivo)}</small><div class="doc-actions"><label class="btn" for="pdf-${d.id}">${f?"Trocar PDF":"Escolher PDF"}</label><input class="hide" id="pdf-${d.id}" type="file" accept="application/pdf,.pdf" data-doc="${d.id}" aria-label="Escolher PDF de ${esc(d.nome)}">${f?`<button class="btn" type="button" data-open-doc="${d.id}">${metodoAtual===d.id?"Atualizar visualização":"Visualizar"}</button><a class="btn" href="${f.url}" target="_blank" rel="noopener">Nova guia</a>`:""}</div></article>`}).join("")}</div>`+
+    (pdf?`<h4 style="margin:18px 0 8px;color:var(--wine2)">${esc(atual.nome)} — ${esc(pdf.nome)}</h4><iframe class="pdf-viewer" src="${pdf.url}" title="Visualizador de ${esc(atual.nome)}" loading="lazy"></iframe>`:`<div class="pdf-empty"><b>Escolha um PDF para começar</b><br>Use o botão do método correspondente acima. O documento será exibido aqui.</div>`);
+  el.onchange=e=>{
+    const input=e.target.closest("[data-doc]");if(!input)return;
+    const file=input.files&&input.files[0];if(!file)return;
+    if((file.type&&file.type!=="application/pdf")&&!file.name.toLowerCase().endsWith(".pdf")){aviso("Escolha um arquivo PDF.",true);return}
+    const old=pdfsMetodos.get(input.dataset.doc);if(old)URL.revokeObjectURL(old.url);
+    pdfsMetodos.set(input.dataset.doc,{nome:file.name,url:URL.createObjectURL(file)});
+    metodoAtual=input.dataset.doc;bibliotecaMetodos(a,el);
+  };
+  el.onclick=e=>{const b=e.target.closest("[data-open-doc]");if(!b)return;metodoAtual=b.dataset.openDoc;bibliotecaMetodos(a,el)};
+}
 
 function dados(a,el){
   const ro=prof()?"":"disabled";

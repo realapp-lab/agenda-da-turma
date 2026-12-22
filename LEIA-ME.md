@@ -73,7 +73,7 @@ Essas regras garantem que **cada aluna só vê o próprio caderno** e só pode e
 O Chrome só instala apps de sites com endereço seguro (`https`). A forma mais simples e gratuita:
 
 1. Acesse **https://app.netlify.com/drop** (crie uma conta gratuita se pedir).
-2. **Arraste a pasta inteira** `agenda-da-turma` (com `index.html`, `icons`, etc.) para a área indicada.
+2. **Arraste a pasta do projeto** (a mesma pasta que contém `index.html`, `icons`, `manifest.webmanifest` e `sw.js`) para a área indicada.
 3. Em segundos você recebe um endereço, tipo `https://nome-aleatorio.netlify.app`. (Em *Site configuration → Change site name* dá para trocar o nome.)
 
 > Alternativa: Firebase Hosting ou GitHub Pages também servem; os arquivos são os mesmos.

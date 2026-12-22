@@ -1,8 +1,9 @@
 /* Service worker da Agenda da Turma: deixa o app instalável e abrindo mesmo sem internet.
    Os DADOS não passam por aqui: o Firebase cuida deles (e guarda uma cópia offline). */
-const V = "agenda-v6";
+const V = "agenda-v8";
 const BASE = ["./", "index.html", "firebase-config.js", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/logo-sistema-escolar.png",
+  "docs/MSA.pdf", "docs/Volume-1.pdf", "docs/Volume-2.pdf", "docs/Volume-3.pdf", "docs/Volume-4.pdf"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
